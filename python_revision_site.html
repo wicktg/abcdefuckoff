@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Revision — Learn by Doing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c3aed;
+    --accent2: #06d6a0;
+    --accent3: #ffd60a;
+    --accent4: #ff4d6d;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --code-bg: #0d0d18;
+    --correct: #06d6a0;
+    --wrong: #ff4d6d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    padding: 0 2rem;
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; gap: 0;
+    height: 56px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent3);
+    white-space: nowrap;
+    margin-right: 2rem;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-btn {
+    background: none; border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    color: var(--text);
+    background: var(--surface2);
+  }
+  .nav-btn.active { color: var(--accent3); }
+
+  /* HERO */
+  .hero {
+    min-height: 92vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6,214,160,0.1) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.4);
+    color: #a78bfa;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent3); }
+  .hero h1 strong { font-style: normal; color: var(--accent2); font-weight: 800; }
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+    margin-bottom: 3rem;
+  }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .pill:hover {
+    border-color: var(--accent);
+    color: var(--accent3);
+    background: rgba(124,58,237,0.1);
+    transform: translateY(-2px);
+  }
+  .start-btn {
+    background: var(--accent3);
+    color: #0a0a0f;
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    animation: fadeUp 0.7s 0.4s ease both;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: -0.01em;
+  }
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255,214,10,0.3);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed; top: 56px; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 99;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION CONTAINER */
+  .section-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+  .section-header {
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .section-header p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 560px;
+  }
+
+  /* CONCEPT CARDS */
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .concept-card:hover {
+    border-color: rgba(124,58,237,0.4);
+    transform: translateY(-2px);
+  }
+  .concept-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 3px 0 0 3px;
+  }
+  .concept-card.green::before { background: var(--accent2); }
+  .concept-card.yellow::before { background: var(--accent3); }
+  .concept-card.red::before { background: var(--accent4); }
+  .concept-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .concept-card p, .concept-card li {
+    color: #b0b0cc;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .concept-card ul { padding-left: 1.2rem; }
+  .concept-card li { margin-bottom: 0.3rem; }
+
+  /* FEYNMAN BOX */
+  .feynman-box {
+    background: linear-gradient(135deg, rgba(255,214,10,0.08), rgba(255,214,10,0.03));
+    border: 1px solid rgba(255,214,10,0.3);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .feynman-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .feynman-box p { color: #e8e8c0; font-size: 0.93rem; margin: 0; }
+  .feynman-box strong { color: var(--accent3); }
+
+  /* CODE BLOCKS */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 1rem 0;
+    position: relative;
+  }
+  .code-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .op { color: #89ddff; }
+  .var { color: #ffcb6b; }
+  .out { color: var(--accent2); }
+
+  /* INTERACTIVE TERMINAL */
+  .terminal-wrap {
+    background: #090912;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+  }
+  .terminal-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28ca41; }
+  .terminal-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-left: 0.5rem;
+    flex: 1;
+    text-align: center;
+  }
+  .terminal-body { padding: 1rem; }
+  .terminal-editor {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.83rem;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 100px;
+    caret-color: var(--accent3);
+  }
+  .terminal-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 0.75rem 0;
+  }
+  .terminal-output {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent2);
+    white-space: pre-wrap;
+    min-height: 30px;
+    line-height: 1.7;
+  }
+  .terminal-output.error { color: var(--accent4); }
+  .run-btn {
+    background: var(--accent2);
+    color: #0a0a0f;
+    border: none;
+    padding: 0.5rem 1.25rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    display: flex; align-items: center; gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .run-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .run-btn:active { transform: scale(0.97); }
+
+  /* CHALLENGE BOXES */
+  .challenge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+  }
+  .challenge-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+  .challenge-label.try { background: rgba(6,214,160,0.15); color: var(--accent2); }
+  .challenge-label.predict { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .challenge-label.modify { background: rgba(255,214,10,0.15); color: var(--accent3); }
+  .challenge p { color: #c0c0d8; font-size: 0.93rem; }
+
+  /* TABLES */
+  .t-wrap { overflow-x: auto; margin: 1rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--accent3);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    padding: 0.7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+  }
+  td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(42,42,61,0.5);
+    color: #c0c0d8;
+  }
+  td:first-child { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--accent2); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* VISUAL FLOW */
+  .flow {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0;
+    margin: 1.5rem 0;
+  }
+  .flow-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    text-align: center;
+    width: 100%;
+    max-width: 340px;
+  }
+  .flow-box.highlight { border-color: var(--accent); color: #a78bfa; }
+  .flow-box.action { border-color: var(--accent2); color: var(--accent2); }
+  .flow-box.diamond {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    transform: rotate(0deg);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    padding: 1.5rem 1.5rem;
+    background: rgba(255,214,10,0.08);
+  }
+  .flow-arrow { color: var(--muted); font-size: 1.2rem; line-height: 1; padding: 0.25rem; }
+
+  /* QUIZ */
+  .quiz-container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 2rem 6rem;
+  }
+  .quiz-header {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,214,160,0.1));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .quiz-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-stats {
+    display: flex; gap: 2rem; justify-content: center;
+    margin-top: 1rem;
+  }
+  .quiz-stat { text-align: center; }
+  .quiz-stat .n {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent3);
+    display: block;
+  }
+  .quiz-stat .l {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .q-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent3);
+    margin: 2rem 0 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .q-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered { border-color: rgba(6,214,160,0.3); }
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .q-text {
+    font-weight: 500;
+    margin-bottom: 1rem;
+    line-height: 1.55;
+  }
+  .q-text code {
+    font-family: 'Space Mono', monospace;
+    background: var(--code-bg);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--accent2);
+  }
+  .q-code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    margin-bottom: 1rem;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    transition: all 0.15s;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.1);
+  }
+  .option.correct { border-color: var(--correct); background: rgba(6,214,160,0.1); color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: rgba(255,77,109,0.1); color: var(--wrong); }
+  .option.reveal { border-color: rgba(6,214,160,0.4); background: rgba(6,214,160,0.05); }
+  .opt-key {
+    width: 26px; height: 26px;
+    background: var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .option.correct .opt-key { background: var(--correct); color: #000; }
+  .option.wrong .opt-key { background: var(--wrong); color: #fff; }
+  .feedback {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: rgba(6,214,160,0.1); color: var(--correct); border: 1px solid rgba(6,214,160,0.2); }
+  .feedback.bad { background: rgba(255,77,109,0.1); color: #ff8fa3; border: 1px solid rgba(255,77,109,0.2); }
+
+  /* TEXT INPUT QUIZ */
+  .text-answer {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-answer:focus { border-color: var(--accent); }
+  .check-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin-top: 0.6rem;
+    transition: all 0.15s;
+  }
+  .check-btn:hover { border-color: var(--accent); color: var(--accent3); }
+
+  /* SCORE RESULT */
+  .score-result {
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,214,160,0.1));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    margin-top: 2rem;
+    display: none;
+  }
+  .score-result.show { display: block; }
+  .score-result h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .score-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--accent3);
+    line-height: 1;
+    margin: 1rem 0;
+  }
+
+  /* VISUAL AIDS */
+  .visual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+  .visual-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .visual-card:hover { transform: translateY(-3px); }
+  .visual-card .icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .visual-card .name {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent2);
+    font-weight: 700;
+  }
+  .visual-card .desc { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* STRING VISUALIZER */
+  .str-vis {
+    display: flex;
+    overflow-x: auto;
+    margin: 1rem 0;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .str-char {
+    flex: 0 0 40px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .str-char:last-child { border-right: none; }
+  .str-char .ch {
+    background: var(--surface2);
+    padding: 0.5rem 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  .str-char .idx {
+    padding: 0.3rem 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* OPERATOR TABLE */
+  .op-badge {
+    display: inline-block;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    color: var(--accent3);
+    margin: 0.15rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeUp 0.5s ease both; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* RESPONSIVENESS */
+  @media (max-width: 600px) {
+    .section-page, .quiz-container { padding: 2rem 1rem 5rem; }
+    .hero h1 { font-size: 2.4rem; }
+    .hero-pills { display: none; }
+  }
+
+  /* TOPIC BADGE */
+  .topic-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(124,58,237,0.12);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #a78bfa;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2rem 0;
+  }
+
+  /* HIGHLIGHT */
+  mark {
+    background: rgba(255,214,10,0.2);
+    color: var(--accent3);
+    padding: 0 0.2rem;
+    border-radius: 3px;
+  }
+
+  /* SUBMIT ALL BTN */
+  .submit-all-btn {
+    background: var(--accent3);
+    color: #0a0a0f;
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 2rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: block;
+    width: 100%;
+  }
+  .submit-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,214,10,0.25);
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">py<span>learn</span></div>
+    <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showPage('tokens')">Tokens</button>
+    <button class="nav-btn" onclick="showPage('variables')">Variables</button>
+    <button class="nav-btn" onclick="showPage('operators')">Operators</button>
+    <button class="nav-btn" onclick="showPage('io')">I/O</button>
+    <button class="nav-btn" onclick="showPage('conditionals')">If-Else</button>
+    <button class="nav-btn" onclick="showPage('loops')">Loops</button>
+    <button class="nav-btn" onclick="showPage('strings')">Strings</button>
+    <button class="nav-btn" onclick="showPage('lists')">Lists</button>
+    <button class="nav-btn" onclick="showPage('quiz')">🧩 Quiz</button>
+  </div>
+</nav>
+
+<!-- ========================= HOME ========================= -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-tag">✦ Feynman Technique • Python XII</div>
+    <h1>Learn Python<br><em>Simply.</em> <strong>Deeply.</strong></h1>
+    <p class="hero-sub">58 pages of revision — compressed into clear visuals, real code, and interactive challenges. No fluff.</p>
+    <div class="hero-pills">
+      <span class="pill" onclick="showPage('tokens')">📦 Tokens & Keywords</span>
+      <span class="pill" onclick="showPage('variables')">📌 Variables & Types</span>
+      <span class="pill" onclick="showPage('operators')">⚡ Operators</span>
+      <span class="pill" onclick="showPage('conditionals')">🔀 If-Else Logic</span>
+      <span class="pill" onclick="showPage('loops')">🔁 Loops</span>
+      <span class="pill" onclick="showPage('strings')">🔤 Strings</span>
+      <span class="pill" onclick="showPage('lists')">📋 Lists</span>
+      <span class="pill" onclick="showPage('quiz')">🧩 35-Q Quiz</span>
+    </div>
+    <button class="start-btn" onclick="showPage('tokens')">Start Learning →</button>
+  </div>
+</div>
+
+<!-- ========================= TOKENS ========================= -->
+<div id="page-tokens" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.2 → 1.2.5</div>
+    <h2>Tokens — The Building Blocks</h2>
+    <p>Python reads your code like words in a sentence. The smallest unit is called a <strong>token</strong>.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">🍎</div>
+    <p><strong>Think of it like this:</strong> A sentence has words, punctuation, and numbers. Python programs have tokens — keywords, names, values, operators, and punctuation. Python reads these one by one to understand what to do.</p>
+  </div>
+
+  <div class="visual-grid">
+    <div class="visual-card"><div class="icon">🔑</div><div class="name">Keywords</div><div class="desc">Reserved words (if, for, while)</div></div>
+    <div class="visual-card"><div class="icon">🏷️</div><div class="name">Identifiers</div><div class="desc">Names you give things (x, myVar)</div></div>
+    <div class="visual-card"><div class="icon">💬</div><div class="name">Literals</div><div class="desc">Fixed values (42, "hello", True)</div></div>
+    <div class="visual-card"><div class="icon">➕</div><div class="name">Operators</div><div class="desc">Actions (+, -, *, ==, and)</div></div>
+    <div class="visual-card"><div class="icon">🔣</div><div class="name">Punctuators</div><div class="desc">Structure symbols (:, (, ), #)</div></div>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>🔑 Keywords — Words Python owns</h3>
+    <p>These 35 words are <mark>reserved</mark> — you can NEVER use them as variable names. Python uses them to understand your instructions.</p>
+    <div class="t-wrap" style="margin-top:1rem">
+      <table>
+        <tr>
+          <td>False</td><td>None</td><td>True</td><td>and</td><td>as</td><td>assert</td><td>break</td>
+        </tr>
+        <tr>
+          <td>class</td><td>continue</td><td>def</td><td>del</td><td>elif</td><td>else</td><td>except</td>
+        </tr>
+        <tr>
+          <td>finally</td><td>for</td><td>from</td><td>global</td><td>if</td><td>import</td><td>in</td>
+        </tr>
+        <tr>
+          <td>is</td><td>lambda</td><td>nonlocal</td><td>not</td><td>or</td><td>pass</td><td>raise</td>
+        </tr>
+        <tr>
+          <td>return</td><td>try</td><td>while</td><td>with</td><td>yield</td><td colspan="2"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🏷️ Identifiers — Names YOU create</h3>
+    <p>Rules for naming:</p>
+    <ul>
+      <li>✅ Only letters (a–z, A–Z), digits (0–9), and underscore (_)</li>
+      <li>✅ Must START with a letter or underscore — NOT a digit</li>
+      <li>✅ Case-sensitive: <code style="color:var(--accent2)">name</code> ≠ <code style="color:var(--accent2)">Name</code></li>
+      <li>❌ Cannot be a keyword (no variable named <code style="color:var(--accent4)">for</code>)</li>
+      <li>❌ No spaces, hyphens, or special chars</li>
+    </ul>
+  </div>
+
+  <div class="concept-card">
+    <h3>💬 Literals — Fixed Values</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Examples</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>Integer</td><td>42, -7, 0o35, 0xFF</td><td>Whole numbers</td></tr>
+          <tr><td>Float</td><td>3.14, -0.5, 1.7E5</td><td>Decimals</td></tr>
+          <tr><td>String</td><td>"hello", 'world', """hi"""</td><td>Text in quotes</td></tr>
+          <tr><td>Boolean</td><td>True, False</td><td>Yes/No values</td></tr>
+          <tr><td>None</td><td>None</td><td>"Nothing" / empty</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>🔤 Escape Sequences in Strings</h3>
+    <p>Special characters you can put <em>inside</em> strings:</p>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Sequence</th><th>Meaning</th><th>Example output</th></tr></thead>
+        <tbody>
+          <tr><td>\n</td><td>New line</td><td>Moves to next line</td></tr>
+          <tr><td>\t</td><td>Tab space</td><td>Big gap</td></tr>
+          <tr><td>\\</td><td>Backslash</td><td>\</td></tr>
+          <tr><td>\'</td><td>Single quote</td><td>'</td></tr>
+          <tr><td>\"</td><td>Double quote</td><td>"</td></tr>
+          <tr><td>\a</td><td>Bell (beep)</td><td>🔔</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Try It — Tokens Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-tokens">
+# Run this! Modify and explore
+name = "PyLearn"
+age = 16
+price = 9.99
+is_active = True
+nothing = None
+
+print("Name:", name)
+print("Age:", age)
+print("Price:", price)
+print("Active:", is_active)
+print("Nothing:", nothing)
+print("Escaped tab:\tEnd")
+print("Two lines:\nSecond line!")
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-tokens', 'out-tokens')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-tokens">// Output will appear here</div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <span class="challenge-label try">✏️ Try This</span>
+    <p>Try naming a variable <code style="color:var(--accent4)">for = 5</code> in the terminal above. What happens? Now try <code style="color:var(--accent2)">_for = 5</code>. See the difference!</p>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('variables')">Next: Variables & Types →</button>
+</div>
+</div>
+
+<!-- ========================= VARIABLES ========================= -->
+<div id="page-variables" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.3 → 1.5</div>
+    <h2>Variables & Data Types</h2>
+    <p>A variable is a <strong>label</strong> you stick on a value. Python handles all the memory stuff automatically.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">📦</div>
+    <p><strong>Think of it like this:</strong> A variable is like a sticky note. You write a name on it (<code style="color:var(--accent3)">age</code>) and stick it on a value (<code style="color:var(--accent3)">16</code>). Later you can move that sticky note to a new value — that's <strong>dynamic typing</strong>.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>📌 Creating Variables</h3>
+    <p>Just write <code style="color:var(--accent2)">name = value</code>. No need to declare types!</p>
+  </div>
+
+  <pre><span class="var">student</span> <span class="op">=</span> <span class="str">"Jacob"</span>    <span class="cmt"># string</span>
+<span class="var">age</span> <span class="op">=</span> <span class="num">16</span>              <span class="cmt"># integer</span>
+<span class="var">gpa</span> <span class="op">=</span> <span class="num">9.5</span>             <span class="cmt"># float</span>
+<span class="var">passed</span> <span class="op">=</span> <span class="kw">True</span>         <span class="cmt"># boolean</span></pre>
+
+  <div class="concept-card yellow">
+    <h3>🔄 Dynamic Typing</h3>
+    <p>Python doesn't lock a variable to one type. You can reassign it to anything!</p>
+    <pre style="margin:0.75rem 0 0"><span class="var">x</span> <span class="op">=</span> <span class="num">10</span>          <span class="cmt"># x is an integer</span>
+<span class="fn">print</span>(<span class="var">x</span>)        <span class="cmt"># 10</span>
+<span class="var">x</span> <span class="op">=</span> <span class="str">"Hello"</span>    <span class="cmt"># now x is a string! Python allows this</span>
+<span class="fn">print</span>(<span class="var">x</span>)        <span class="cmt"># Hello</span></pre>
+  </div>
+
+  <div class="concept-card">
+    <h3>🎯 Multiple Assignment (Python Superpower!)</h3>
+    <pre style="margin:0.75rem 0 0"><span class="cmt"># Assign same value to multiple variables</span>
+<span class="var">a</span> <span class="op">=</span> <span class="var">b</span> <span class="op">=</span> <span class="var">c</span> <span class="op">=</span> <span class="num">10</span>
+<span class="fn">print</span>(<span class="var">a</span>, <span class="var">b</span>, <span class="var">c</span>)   <span class="cmt"># 10 10 10</span>
+
+<span class="cmt"># Assign different values in ONE line</span>
+<span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span> <span class="op">=</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>
+<span class="fn">print</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span>)   <span class="cmt"># 1 2 3</span>
+
+<span class="cmt"># Swap values — Python style (no temp variable!)</span>
+<span class="var">x</span>, <span class="var">y</span> <span class="op">=</span> <span class="var">y</span>, <span class="var">x</span></pre>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🧪 Data Types — 5 Basics</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Example</th><th>type() shows</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td>int</td><td>42, -7</td><td>int</td><td>Counts, whole numbers</td></tr>
+          <tr><td>float</td><td>3.14, 1.0</td><td>float</td><td>Decimals, measurements</td></tr>
+          <tr><td>str</td><td>"hello"</td><td>str</td><td>Text</td></tr>
+          <tr><td>bool</td><td>True/False</td><td>bool</td><td>Yes/No, conditions</td></tr>
+          <tr><td>NoneType</td><td>None</td><td>NoneType</td><td>"Nothing" / missing value</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>🔄 Type Conversion</h3>
+    <p>Force-change a value's type using built-in functions:</p>
+    <pre style="margin:0.75rem 0 0"><span class="fn">int</span>(<span class="str">"42"</span>)        <span class="cmt"># "42" → 42  (string to int)</span>
+<span class="fn">float</span>(<span class="num">5</span>)          <span class="cmt"># 5 → 5.0   (int to float)</span>
+<span class="fn">str</span>(<span class="num">99</span>)           <span class="cmt"># 99 → "99" (int to string)</span>
+<span class="fn">bool</span>(<span class="num">0</span>)           <span class="cmt"># 0 → False (zero = False!)</span>
+<span class="fn">bool</span>(<span class="num">42</span>)          <span class="cmt"># 42 → True (non-zero = True!)</span></pre>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Variables Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-vars">
+# Explore variables and types!
+name = "Aryan"
+age = 17
+score = 95.5
+a = b = c = 0
+
+print(type(name))    # what type?
+print(type(age))
+print(type(score))
+
+# Multiple assignment
+x, y, z = 10, 20, 30
+print(x + y + z)
+
+# Type conversion
+num_str = "100"
+num = int(num_str)
+print(num * 2)   # 200 not "100100"!
+
+# Swap!
+x, y = y, x
+print("After swap: x =", x, "y =", y)
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-vars', 'out-vars')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-vars">// Output will appear here</div>
+    </div>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('operators')">Next: Operators →</button>
+</div>
+</div>
+
+<!-- ========================= OPERATORS ========================= -->
+<div id="page-operators" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.6 → 1.8</div>
+    <h2>Operators</h2>
+    <p>Operators are the <strong>verbs</strong> of Python — they perform actions on values.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">⚡</div>
+    <p><strong>Simple rule:</strong> Operators act on values (called <strong>operands</strong>) and produce a result. Just like math — <code style="color:var(--accent3)">5 + 3</code> gives <code style="color:var(--accent3)">8</code>.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>➕ Arithmetic Operators</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>+</td><td>Add</td><td>5 + 3</td><td>8</td></tr>
+          <tr><td>-</td><td>Subtract</td><td>10 - 4</td><td>6</td></tr>
+          <tr><td>*</td><td>Multiply</td><td>4 * 3</td><td>12</td></tr>
+          <tr><td>/</td><td>Divide (float)</td><td>7 / 2</td><td>3.5</td></tr>
+          <tr><td>//</td><td>Floor Divide</td><td>7 // 2</td><td>3 (drops decimal!)</td></tr>
+          <tr><td>%</td><td>Modulo (remainder)</td><td>7 % 2</td><td>1</td></tr>
+          <tr><td>**</td><td>Power</td><td>2 ** 8</td><td>256</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">💡</div>
+    <p><strong>Trick to remember %:</strong> <code style="color:var(--accent3)">7 % 2</code> = 1 because 7 ÷ 2 = 3 remainder <strong>1</strong>. Use <code style="color:var(--accent3)">n % 2 == 0</code> to check if n is even!</p>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>🔍 Comparison Operators (return True or False)</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>==</td><td>Equal to</td><td>5 == 5</td><td>True</td></tr>
+          <tr><td>!=</td><td>Not equal</td><td>5 != 3</td><td>True</td></tr>
+          <tr><td>&gt;</td><td>Greater than</td><td>7 &gt; 3</td><td>True</td></tr>
+          <tr><td>&lt;</td><td>Less than</td><td>2 &lt; 8</td><td>True</td></tr>
+          <tr><td>&gt;=</td><td>Greater or equal</td><td>5 &gt;= 5</td><td>True</td></tr>
+          <tr><td>&lt;=</td><td>Less or equal</td><td>3 &lt;= 4</td><td>True</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>🧠 Logical Operators (combine conditions)</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>and</td><td>Both must be True</td><td>True and False</td><td>False</td></tr>
+          <tr><td>or</td><td>At least one True</td><td>True or False</td><td>True</td></tr>
+          <tr><td>not</td><td>Flip True↔False</td><td>not True</td><td>False</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card">
+    <h3>📝 Assignment Operators (shortcuts)</h3>
+    <pre style="margin:0.75rem 0 0"><span class="var">x</span> <span class="op">=</span> <span class="num">10</span>
+<span class="var">x</span> <span class="op">+=</span> <span class="num">5</span>   <span class="cmt"># same as x = x + 5  → 15</span>
+<span class="var">x</span> <span class="op">-=</span> <span class="num">3</span>   <span class="cmt"># same as x = x - 3  → 12</span>
+<span class="var">x</span> <span class="op">*=</span> <span class="num">2</span>   <span class="cmt"># same as x = x * 2  → 24</span>
+<span class="var">x</span> <span class="op">//=</span> <span class="num">5</span>  <span class="cmt"># same as x = x // 5 → 4</span>
+<span class="var">x</span> <span class="op">**=</span> <span class="num">2</span>  <span class="cmt"># same as x = x ** 2 → 16</span></pre>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🔎 Identity & Membership Operators</h3>
+    <pre style="margin:0.75rem 0 0"><span class="cmt"># Identity — checks if SAME object in memory</span>
+<span class="var">x</span> <span class="op">is</span> <span class="var">y</span>         <span class="cmt"># True if x and y point to SAME object</span>
+<span class="var">x</span> <span class="op">is not</span> <span class="var">y</span>     <span class="cmt"># True if different objects</span>
+
+<span class="cmt"># Membership — checks if value is IN a sequence</span>
+<span class="num">3</span> <span class="op">in</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]     <span class="cmt"># True</span>
+<span class="str">"a"</span> <span class="op">in</span> <span class="str">"apple"</span>    <span class="cmt"># True</span>
+<span class="num">5</span> <span class="op">not in</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>] <span class="cmt"># True</span></pre>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>📐 Operator Precedence (BODMAS for Python)</h3>
+    <p>From <strong>highest</strong> to lowest priority:</p>
+    <p style="margin-top:0.5rem">
+      <span class="op-badge">**</span> → 
+      <span class="op-badge">+x -x</span> → 
+      <span class="op-badge">* / // %</span> → 
+      <span class="op-badge">+ -</span> → 
+      <span class="op-badge">&lt; &gt; == !=</span> → 
+      <span class="op-badge">not</span> → 
+      <span class="op-badge">and</span> → 
+      <span class="op-badge">or</span>
+    </p>
+    <p style="margin-top:0.75rem; color:var(--muted)">Use parentheses <code style="color:var(--accent2)">()</code> to override order when in doubt!</p>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Operators Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-ops">
+# Arithmetic
+print(17 // 5)   # floor division
+print(17 % 5)    # remainder
+print(2 ** 10)   # 2 to the power 10
+
+# Comparisons
+x = 15
+print(x > 10 and x < 20)   # True
+print(x % 2 == 0)           # even?
+
+# Test precedence
+print(2 + 3 * 4)    # 14 (not 20!)
+print((2 + 3) * 4)  # 20
+
+# Membership
+colors = ["red", "green", "blue"]
+print("red" in colors)
+print("yellow" not in colors)
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-ops', 'out-ops')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-ops">// Output will appear here</div>
+    </div>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('io')">Next: Input & Output →</button>
+</div>
+</div>
+
+<!-- ========================= I/O ========================= -->
+<div id="page-io" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.9</div>
+    <h2>Input & Output</h2>
+    <p>How your program talks to the user — <strong>print()</strong> speaks, <strong>input()</strong> listens.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🖨️ print() — Show things</h3>
+    <pre><span class="fn">print</span>(<span class="str">"Hello World"</span>)               <span class="cmt"># basic</span>
+<span class="fn">print</span>(<span class="str">"Hi"</span>, <span class="str">"there"</span>)               <span class="cmt"># Hi there  (auto space)</span>
+<span class="fn">print</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, sep<span class="op">=</span><span class="str">"-"</span>)          <span class="cmt"># A-B  (custom separator)</span>
+<span class="fn">print</span>(<span class="str">"Line1"</span>, end<span class="op">=</span><span class="str">" | "</span>)
+<span class="fn">print</span>(<span class="str">"Line2"</span>)                       <span class="cmt"># Line1 | Line2</span>
+<span class="fn">print</span>()                               <span class="cmt"># blank line</span></pre>
+    <div class="feynman-box" style="margin-top:0.75rem">
+      <div class="feynman-icon">💡</div>
+      <p><strong>sep</strong> = what goes BETWEEN items (default: space)<br><strong>end</strong> = what comes AFTER the last item (default: newline \n)</p>
+    </div>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>🎨 f-Strings — The Modern Way to Format</h3>
+    <pre><span class="var">name</span> <span class="op">=</span> <span class="str">"Priya"</span>
+<span class="var">age</span> <span class="op">=</span> <span class="num">17</span>
+<span class="fn">print</span>(<span class="str">f"My name is <span class="op">{</span><span class="var">name</span><span class="op">}</span> and I am <span class="op">{</span><span class="var">age</span><span class="op">}</span> years old."</span>)
+<span class="fn">print</span>(<span class="str">f"Next year I'll be <span class="op">{</span><span class="var">age</span> <span class="op">+</span> <span class="num">1</span><span class="op">}</span>"</span>)   <span class="cmt"># can do math inside!</span>
+<span class="fn">print</span>(<span class="str">f"Pi is approx <span class="op">{</span><span class="num">22</span><span class="op">/</span><span class="num">7</span><span class="op">:.2f</span><span class="op">}</span>"</span>)     <span class="cmt"># 2 decimal places</span></pre>
+  </div>
+
+  <div class="concept-card red">
+    <h3>⌨️ input() — Get user input</h3>
+    <pre><span class="var">name</span> <span class="op">=</span> <span class="fn">input</span>(<span class="str">"What is your name? "</span>)
+<span class="fn">print</span>(<span class="str">"Hello,"</span>, <span class="var">name</span>)
+
+<span class="cmt"># CRITICAL: input() always returns a STRING!</span>
+<span class="var">age</span> <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Enter your age: "</span>))   <span class="cmt"># convert to int!</span>
+<span class="var">price</span> <span class="op">=</span> <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Enter price: "</span>))    <span class="cmt"># convert to float!</span></pre>
+    <div class="feynman-box" style="margin-top:0.75rem">
+      <div class="feynman-icon">⚠️</div>
+      <p><strong>Never forget:</strong> <code style="color:var(--accent4)">input()</code> always gives you a string. If you want a number, wrap it with <code style="color:var(--accent2)">int()</code> or <code style="color:var(--accent2)">float()</code>. Otherwise <code style="color:var(--accent4)">"5" + "3" = "53"</code> not 8!</p>
+    </div>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ print() Playground (input() is simulated)</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-io">
+# Explore print() features
+name = "Rahul"
+score = 95.678
+
+# f-string with formatting
+print(f"Student: {name}")
+print(f"Score: {score:.1f}")  # 1 decimal
+
+# sep and end
+print("Mon", "Tue", "Wed", sep=" | ")
+print("Count:", end=" ")
+print(1, 2, 3, sep=", ")
+
+# math in f-strings
+a, b = 15, 4
+print(f"{a} / {b} = {a/b:.2f}")
+print(f"{a} // {b} = {a//b}")
+print(f"{a} % {b} = {a%b}")
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-io', 'out-io')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-io">// Output will appear here</div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <span class="challenge-label modify">🔧 Modify This</span>
+    <p>Change the code to print a table of cubes from 1 to 5 using f-strings. Each line should look like: <code style="color:var(--accent2)">Cube of 3 = 27</code></p>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('conditionals')">Next: If-Else Logic →</button>
+</div>
+</div>
+
+<!-- ========================= CONDITIONALS ========================= -->
+<div id="page-conditionals" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.10</div>
+    <h2>If-Else: Making Decisions</h2>
+    <p>Programs make choices. <strong>if-elif-else</strong> is how Python decides what to do.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">🚦</div>
+    <p><strong>Think of a traffic light:</strong> IF the light is green → go. ELIF it's yellow → slow down. ELSE → stop. Python checks conditions from top to bottom and does the FIRST one that's True, then skips the rest.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>Simple if</h3>
+    <pre><span class="kw">if</span> <span class="var">age</span> <span class="op">&gt;=</span> <span class="num">18</span><span class="op">:</span>           <span class="cmt"># condition (must end with :)</span>
+    <span class="fn">print</span>(<span class="str">"You can vote!"</span>)  <span class="cmt"># INDENTED — this runs only if True</span></pre>
+    <div class="feynman-box" style="margin-top:0.75rem">
+      <div class="feynman-icon">📏</div>
+      <p><strong>Indentation is the rule:</strong> Python uses spaces (4 spaces or 1 tab) to know what's "inside" the if. No indentation = outside the if.</p>
+    </div>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>if-else (Two paths)</h3>
+    <pre><span class="kw">if</span> <span class="var">score</span> <span class="op">&gt;=</span> <span class="num">50</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"PASS 🎉"</span>)
+<span class="kw">else</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"FAIL 😢"</span>)</pre>
+  </div>
+
+  <div class="concept-card red">
+    <h3>if-elif-else (Multiple paths)</h3>
+    <pre><span class="var">grade</span> <span class="op">=</span> <span class="num">72</span>
+
+<span class="kw">if</span> <span class="var">grade</span> <span class="op">&gt;=</span> <span class="num">90</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"A"</span>)
+<span class="kw">elif</span> <span class="var">grade</span> <span class="op">&gt;=</span> <span class="num">80</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"B"</span>)
+<span class="kw">elif</span> <span class="var">grade</span> <span class="op">&gt;=</span> <span class="num">70</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"C"</span>)         <span class="cmt"># ← This runs! (72 >= 70)</span>
+<span class="kw">else</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"F"</span>)</pre>
+  </div>
+
+  <div class="concept-card">
+    <h3>🪆 Nested if (if inside an if)</h3>
+    <pre><span class="var">num</span> <span class="op">=</span> <span class="num">-5</span>
+<span class="kw">if</span> <span class="var">num</span> <span class="op">!=</span> <span class="num">0</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="var">num</span> <span class="op">&gt;</span> <span class="num">0</span><span class="op">:</span>
+        <span class="fn">print</span>(<span class="str">"Positive"</span>)
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span>(<span class="str">"Negative"</span>)  <span class="cmt"># ← runs</span>
+<span class="kw">else</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"Zero"</span>)</pre>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ If-Else Live Practice</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-cond">
+# Grade calculator — modify the marks!
+marks = 78
+
+if marks >= 90:
+    grade = "A+"
+elif marks >= 80:
+    grade = "A"
+elif marks >= 70:
+    grade = "B"
+elif marks >= 60:
+    grade = "C"
+elif marks >= 40:
+    grade = "D (Pass)"
+else:
+    grade = "F (Fail)"
+
+print(f"Marks: {marks} → Grade: {grade}")
+
+# Leap year check
+year = 2024
+if (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0):
+    print(f"{year} is a LEAP year")
+else:
+    print(f"{year} is NOT a leap year")
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-cond', 'out-cond')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-cond">// Output will appear here</div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <span class="challenge-label try">✏️ Challenge</span>
+    <p>Write a program that checks if a number is <strong>positive</strong>, <strong>negative</strong>, or <strong>zero</strong>. Then extend it to also check if positive numbers are <strong>even</strong> or <strong>odd</strong>.</p>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Your Challenge Workspace</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-cond2">
+# Write your positive/negative/zero + even/odd check here
+num = 12   # change this!
+
+# Your code below:
+
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-cond2', 'out-cond2')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-cond2">// Output will appear here</div>
+    </div>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('loops')">Next: Loops →</button>
+</div>
+</div>
+
+<!-- ========================= LOOPS ========================= -->
+<div id="page-loops" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 1.11 → 1.12</div>
+    <h2>Loops — Repeat Until Done</h2>
+    <p>Why write 100 lines when a loop does it in 3? Loops <strong>repeat code</strong> automatically.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">🔁</div>
+    <p><strong>Think of it like:</strong> A <code style="color:var(--accent3)">for</code> loop is like a <strong>playlist</strong> — play each song in order, then stop. A <code style="color:var(--accent3)">while</code> loop is like an <strong>alarm</strong> — keep ringing UNTIL you turn it off.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🔢 for loop — Loop a fixed number of times</h3>
+    <pre><span class="cmt"># range(5) gives: 0, 1, 2, 3, 4</span>
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)<span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">i</span>)
+
+<span class="cmt"># range(start, stop, step)</span>
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>, <span class="num">2</span>)<span class="op">:</span>  <span class="cmt"># 1, 3, 5, 7, 9</span>
+    <span class="fn">print</span>(<span class="var">i</span>)
+
+<span class="cmt"># Loop through a list directly</span>
+<span class="kw">for</span> <span class="var">color</span> <span class="kw">in</span> [<span class="str">"red"</span>, <span class="str">"green"</span>, <span class="str">"blue"</span>]<span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">color</span>)</pre>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>⏳ while loop — Loop while condition is True</h3>
+    <pre><span class="var">count</span> <span class="op">=</span> <span class="num">1</span>
+<span class="kw">while</span> <span class="var">count</span> <span class="op">&lt;=</span> <span class="num">5</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">count</span>)
+    <span class="var">count</span> <span class="op">+=</span> <span class="num">1</span>     <span class="cmt"># MUST update, or infinite loop!</span></pre>
+    <div class="feynman-box" style="margin-top:0.75rem">
+      <div class="feynman-icon">⚠️</div>
+      <p><strong>Always update the counter</strong> in a while loop. Without it, the condition stays True forever → infinite loop → your program freezes!</p>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>🛑 break — Exit loop early</h3>
+    <pre><span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>)<span class="op">:</span>
+    <span class="kw">if</span> <span class="var">i</span> <span class="op">==</span> <span class="num">5</span><span class="op">:</span>
+        <span class="kw">break</span>          <span class="cmt"># jump OUT of loop completely</span>
+    <span class="fn">print</span>(<span class="var">i</span>)
+<span class="cmt"># Prints: 1 2 3 4</span></pre>
+  </div>
+
+  <div class="concept-card">
+    <h3>⏭️ continue — Skip to next iteration</h3>
+    <pre><span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>)<span class="op">:</span>
+    <span class="kw">if</span> <span class="var">i</span> <span class="op">==</span> <span class="num">3</span><span class="op">:</span>
+        <span class="kw">continue</span>       <span class="cmt"># SKIP 3, go to next iteration</span>
+    <span class="fn">print</span>(<span class="var">i</span>)
+<span class="cmt"># Prints: 1 2 4 5  (3 is missing!)</span></pre>
+  </div>
+
+  <div class="concept-card green">
+    <h3>🔢 range() — Generates number sequences</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Syntax</th><th>Generates</th></tr></thead>
+        <tbody>
+          <tr><td>range(5)</td><td>0, 1, 2, 3, 4</td></tr>
+          <tr><td>range(1, 6)</td><td>1, 2, 3, 4, 5</td></tr>
+          <tr><td>range(0, 10, 2)</td><td>0, 2, 4, 6, 8</td></tr>
+          <tr><td>range(10, 0, -1)</td><td>10, 9, 8, ... 1 (countdown!)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Loops Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-loops">
+# Multiplication table for 7
+print("7's Table:")
+for i in range(1, 11):
+    print(f"7 x {i} = {7*i}")
+
+print()
+
+# Sum of first N numbers
+n = 10
+total = 0
+for i in range(1, n+1):
+    total += i
+print(f"Sum 1 to {n} = {total}")
+
+print()
+
+# Print odd numbers 1-20 using continue
+print("Odd numbers 1-20:")
+for i in range(1, 21):
+    if i % 2 == 0:
+        continue
+    print(i, end=" ")
+print()
+
+# Fibonacci
+a, b = 0, 1
+print("\nFibonacci (first 10):")
+for _ in range(10):
+    print(a, end=" ")
+    a, b = b, a + b
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-loops', 'out-loops')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-loops">// Output will appear here</div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <span class="challenge-label try">✏️ Challenge</span>
+    <p>Write a program using <strong>nested loops</strong> to print this pattern:</p>
+    <pre style="display:inline-block; margin-top:0.5rem; background:var(--code-bg); padding:1rem; border-radius:8px; color:var(--accent2)">*
+* *
+* * *
+* * * *
+* * * * *</pre>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Pattern Challenge</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-loops2">
+# Print a star pattern!
+# Hint: use nested for loops
+
+for i in range(1, 6):
+    # inner loop here...
+    pass  # replace this with your code
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-loops2', 'out-loops2')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-loops2">// Output will appear here</div>
+    </div>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('strings')">Next: Strings →</button>
+</div>
+</div>
+
+<!-- ========================= STRINGS ========================= -->
+<div id="page-strings" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 2.1 → 2.4</div>
+    <h2>Strings — Working with Text</h2>
+    <p>Strings are sequences of characters. Python has <strong>powerful built-in tools</strong> to slice, search, and modify text.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">📍</div>
+    <p><strong>Think of a string as a train:</strong> Each character is a compartment with an index number starting at 0. You can access any compartment by its number, or grab a range of compartments (slicing).</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>📐 String Indexing</h3>
+    <p>For <code style="color:var(--accent2)">s = "Hello"</code>:</p>
+    <div class="str-vis">
+      <div class="str-char"><div class="ch">H</div><div class="idx">0 / -5</div></div>
+      <div class="str-char"><div class="ch">e</div><div class="idx">1 / -4</div></div>
+      <div class="str-char"><div class="ch">l</div><div class="idx">2 / -3</div></div>
+      <div class="str-char"><div class="ch">l</div><div class="idx">3 / -2</div></div>
+      <div class="str-char"><div class="ch">o</div><div class="idx">4 / -1</div></div>
+    </div>
+    <pre style="margin-top:0.75rem"><span class="var">s</span> <span class="op">=</span> <span class="str">"Hello"</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="num">0</span>])    <span class="cmt"># H  (first)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="op">-</span><span class="num">1</span>])   <span class="cmt"># o  (last)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="num">1</span>])    <span class="cmt"># e</span></pre>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>✂️ String Slicing — Grab a portion</h3>
+    <pre><span class="var">s</span> <span class="op">=</span> <span class="str">"Hello World"</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="num">0</span><span class="op">:</span><span class="num">5</span>])    <span class="cmt"># Hello   (index 0 to 4)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="num">6</span><span class="op">:</span>])     <span class="cmt"># World   (index 6 to end)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="op">:</span><span class="num">5</span>])     <span class="cmt"># Hello   (start to index 4)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="op">::</span><span class="num">2</span>])    <span class="cmt"># HloWrd  (every 2nd char)</span>
+<span class="fn">print</span>(<span class="var">s</span>[<span class="op">::-</span><span class="num">1</span>])   <span class="cmt"># dlroW olleH  (REVERSE!)</span></pre>
+    <div class="feynman-box" style="margin-top:0.75rem">
+      <div class="feynman-icon">🎯</div>
+      <p><strong>Slice syntax:</strong> <code style="color:var(--accent3)">s[start : stop : step]</code>. Stop index is NOT included. Omit any part to use defaults (0, end, 1).</p>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>🔧 String Operations</h3>
+    <pre><span class="var">a</span> <span class="op">=</span> <span class="str">"Hello"</span>
+<span class="var">b</span> <span class="op">=</span> <span class="str">" World"</span>
+
+<span class="fn">print</span>(<span class="var">a</span> <span class="op">+</span> <span class="var">b</span>)      <span class="cmt"># "Hello World"  (concatenation)</span>
+<span class="fn">print</span>(<span class="var">a</span> <span class="op">*</span> <span class="num">3</span>)       <span class="cmt"># "HelloHelloHello"  (repetition)</span>
+<span class="fn">print</span>(<span class="fn">len</span>(<span class="var">a</span>))      <span class="cmt"># 5  (length)</span>
+<span class="fn">print</span>(<span class="str">"lo"</span> <span class="op">in</span> <span class="var">a</span>)  <span class="cmt"># True  (membership)</span></pre>
+  </div>
+
+  <div class="concept-card">
+    <h3>🛠️ Most Useful String Methods</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>What it does</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>.upper()</td><td>ALL CAPS</td><td>"hello".upper() → "HELLO"</td></tr>
+          <tr><td>.lower()</td><td>all lowercase</td><td>"HELLO".lower() → "hello"</td></tr>
+          <tr><td>.title()</td><td>Title Case</td><td>"hello world".title() → "Hello World"</td></tr>
+          <tr><td>.strip()</td><td>Remove leading/trailing spaces</td><td>"  hi  ".strip() → "hi"</td></tr>
+          <tr><td>.replace(a,b)</td><td>Replace a with b</td><td>"abca".replace("a","X") → "XbcX"</td></tr>
+          <tr><td>.split(sep)</td><td>Split into list</td><td>"a,b,c".split(",") → ['a','b','c']</td></tr>
+          <tr><td>.find(sub)</td><td>Find first index (-1 if not found)</td><td>"hello".find("l") → 2</td></tr>
+          <tr><td>.count(sub)</td><td>Count occurrences</td><td>"hello".count("l") → 2</td></tr>
+          <tr><td>.isdigit()</td><td>All digits?</td><td>"123".isdigit() → True</td></tr>
+          <tr><td>.isalpha()</td><td>All letters?</td><td>"abc".isalpha() → True</td></tr>
+          <tr><td>.isupper()</td><td>All uppercase?</td><td>"ABC".isupper() → True</td></tr>
+          <tr><td>.islower()</td><td>All lowercase?</td><td>"abc".islower() → True</td></tr>
+          <tr><td>.startswith()</td><td>Starts with?</td><td>"hello".startswith("he") → True</td></tr>
+          <tr><td>ord(char)</td><td>ASCII value of char</td><td>ord('A') → 65</td></tr>
+          <tr><td>chr(num)</td><td>Char from ASCII value</td><td>chr(65) → 'A'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ String Methods Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-str">
+text = "Hello World Python"
+
+# Basic operations
+print(len(text))
+print(text.upper())
+print(text.lower())
+print(text.replace("World", "Universe"))
+print(text.split(" "))
+
+# Slicing
+print(text[0:5])    # Hello
+print(text[::-1])   # Reverse!
+print(text[6:11])   # World
+
+# Checking
+word = "Python3"
+print(word.isalpha())   # False (has digit)
+print(word.isdigit())   # False
+print(word.isalnum())   # True (letters + digits)
+
+# ord and chr
+print(ord('A'), ord('a'))
+print(chr(65), chr(97))
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-str', 'out-str')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-str">// Output will appear here</div>
+    </div>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('lists')">Next: Lists →</button>
+</div>
+</div>
+
+<!-- ========================= LISTS ========================= -->
+<div id="page-lists" class="page">
+<div class="section-page">
+  <div class="section-header">
+    <div class="section-num">CHAPTER 2.5</div>
+    <h2>Lists — Ordered Collections</h2>
+    <p>Lists store <strong>multiple values</strong> in one variable. They're ordered, changeable, and allow duplicates.</p>
+  </div>
+
+  <div class="feynman-box">
+    <div class="feynman-icon">🛒</div>
+    <p><strong>A list is like a shopping cart:</strong> It can hold many items, you can add/remove items, and the order matters (item 0 was picked up first). Square brackets <code style="color:var(--accent3)">[ ]</code> create a list.</p>
+  </div>
+
+  <div class="concept-card green">
+    <h3>📋 Creating Lists</h3>
+    <pre><span class="var">numbers</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]
+<span class="var">fruits</span> <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+<span class="var">mixed</span> <span class="op">=</span> [<span class="num">1</span>, <span class="str">"hello"</span>, <span class="num">3.14</span>, <span class="kw">True</span>]  <span class="cmt"># any mix!</span>
+<span class="var">empty</span> <span class="op">=</span> []                           <span class="cmt"># empty list</span>
+
+<span class="fn">print</span>(<span class="var">fruits</span>[<span class="num">0</span>])   <span class="cmt"># "apple"</span>
+<span class="fn">print</span>(<span class="var">fruits</span>[<span class="op">-</span><span class="num">1</span>])  <span class="cmt"># "cherry"</span>
+<span class="fn">print</span>(<span class="fn">len</span>(<span class="var">fruits</span>)) <span class="cmt"># 3</span></pre>
+  </div>
+
+  <div class="concept-card yellow">
+    <h3>🔧 Key List Methods</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>What it does</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>.append(x)</td><td>Add x to END</td><td>lst.append(5)</td></tr>
+          <tr><td>.insert(i, x)</td><td>Insert x at index i</td><td>lst.insert(0, "hi")</td></tr>
+          <tr><td>.remove(x)</td><td>Remove first occurrence of x</td><td>lst.remove("apple")</td></tr>
+          <tr><td>.pop()</td><td>Remove & return LAST item</td><td>lst.pop()</td></tr>
+          <tr><td>.pop(i)</td><td>Remove & return item at index i</td><td>lst.pop(2)</td></tr>
+          <tr><td>.sort()</td><td>Sort in-place</td><td>lst.sort()</td></tr>
+          <tr><td>.reverse()</td><td>Reverse in-place</td><td>lst.reverse()</td></tr>
+          <tr><td>.index(x)</td><td>Find index of x</td><td>lst.index("banana")</td></tr>
+          <tr><td>.count(x)</td><td>Count occurrences</td><td>lst.count(3)</td></tr>
+          <tr><td>.extend(lst2)</td><td>Merge another list in</td><td>lst.extend([6,7])</td></tr>
+          <tr><td>.clear()</td><td>Remove ALL items</td><td>lst.clear()</td></tr>
+          <tr><td>.copy()</td><td>Make a copy</td><td>new = lst.copy()</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-card red">
+    <h3>✂️ List Slicing — Same as strings!</h3>
+    <pre><span class="var">lst</span> <span class="op">=</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>]
+<span class="fn">print</span>(<span class="var">lst</span>[<span class="num">1</span><span class="op">:</span><span class="num">4</span>])   <span class="cmt"># [20, 30, 40]</span>
+<span class="fn">print</span>(<span class="var">lst</span>[<span class="op">::-</span><span class="num">1</span>])  <span class="cmt"># [50, 40, 30, 20, 10]  reversed!</span>
+<span class="fn">print</span>(<span class="var">lst</span>[<span class="op">:</span><span class="num">3</span>])    <span class="cmt"># [10, 20, 30]</span></pre>
+  </div>
+
+  <div class="concept-card">
+    <h3>🔁 Looping Through Lists</h3>
+    <pre><span class="var">fruits</span> <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+
+<span class="cmt"># Method 1: for each item</span>
+<span class="kw">for</span> <span class="var">fruit</span> <span class="kw">in</span> <span class="var">fruits</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">fruit</span>)
+
+<span class="cmt"># Method 2: with index</span>
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">fruits</span>))<span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">i</span>, <span class="var">fruits</span>[<span class="var">i</span>])
+
+<span class="cmt"># Method 3: enumerate (best of both!)</span>
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">fruit</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">fruits</span>)<span class="op">:</span>
+    <span class="fn">print</span>(<span class="var">i</span>, <span class="var">fruit</span>)</pre>
+  </div>
+
+  <div class="concept-card green">
+    <h3>⚡ List Comprehension — Create lists fast!</h3>
+    <pre><span class="cmt"># Traditional way</span>
+<span class="var">squares</span> <span class="op">=</span> []
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>)<span class="op">:</span>
+    <span class="var">squares</span>.<span class="fn">append</span>(<span class="var">i</span><span class="op">**</span><span class="num">2</span>)
+
+<span class="cmt"># List comprehension — same in ONE line!</span>
+<span class="var">squares</span> <span class="op">=</span> [<span class="var">i</span><span class="op">**</span><span class="num">2</span> <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>)]
+<span class="fn">print</span>(<span class="var">squares</span>)  <span class="cmt"># [1, 4, 9, 16, 25]</span>
+
+<span class="cmt"># With condition</span>
+<span class="var">evens</span> <span class="op">=</span> [<span class="var">x</span> <span class="kw">for</span> <span class="var">x</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>) <span class="kw">if</span> <span class="var">x</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>]
+<span class="fn">print</span>(<span class="var">evens</span>)    <span class="cmt"># [2, 4, 6, 8, 10]</span></pre>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="terminal-title">▶ Lists Playground</div>
+    </div>
+    <div class="terminal-body">
+      <textarea class="terminal-editor" id="ed-lists">
+# Create and manipulate lists
+marks = [85, 92, 78, 96, 88, 72, 91]
+
+print("Original:", marks)
+print("Length:", len(marks))
+print("Max:", max(marks))
+print("Min:", min(marks))
+print("Sum:", sum(marks))
+print("Average:", sum(marks)/len(marks))
+
+# Sort and access
+marks.sort()
+print("Sorted:", marks)
+print("Top 3:", marks[-3:])  # last 3
+
+# List comprehension — who passed?
+passed = [m for m in marks if m >= 80]
+print("Passed (>=80):", passed)
+
+# Append and remove
+marks.append(100)
+print("After append:", marks)
+marks.remove(72)
+print("After remove 72:", marks)
+</textarea>
+      <button class="run-btn" onclick="runCode('ed-lists', 'out-lists')">▶ Run Code</button>
+      <hr class="terminal-divider">
+      <div class="terminal-output" id="out-lists">// Output will appear here</div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <span class="challenge-label try">✏️ Challenge</span>
+    <p>Write a list comprehension to get all <strong>3-letter words</strong> from <code style="color:var(--accent2)">words = ["cat", "elephant", "dog", "rat", "bear", "ox"]</code></p>
+  </div>
+
+  <button class="start-btn" style="margin-top:2rem" onclick="showPage('quiz')">🧩 Take the Quiz! →</button>
+</div>
+</div>
+
+<!-- ========================= QUIZ ========================= -->
+<div id="page-quiz" class="page">
+<div class="quiz-container">
+  <div class="quiz-header">
+    <h2>🧩 Python Quiz Challenge</h2>
+    <p style="color:var(--muted); margin-top:0.5rem">35 questions across 3 types. Test everything you've learned!</p>
+    <div class="quiz-stats">
+      <div class="quiz-stat"><span class="n">20</span><span class="l">Concept Q's</span></div>
+      <div class="quiz-stat"><span class="n">10</span><span class="l">Predict Output</span></div>
+      <div class="quiz-stat"><span class="n">5</span><span class="l">Find the Error</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: CONCEPT QUESTIONS -->
+  <div class="q-section-title">🎯 Part 1 — Concept Questions</div>
+
+  <!-- Q1 -->
+  <div class="question-card" id="q1">
+    <div class="q-num">Question 1 of 35</div>
+    <div class="q-text">Which of these is a valid Python identifier?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q1','A','C')"><div class="opt-key">A</div> 2name</div>
+      <div class="option" onclick="answer(this,'q1','B','C')"><div class="opt-key">B</div> my-var</div>
+      <div class="option" onclick="answer(this,'q1','C','C')"><div class="opt-key">C</div> _my_var</div>
+      <div class="option" onclick="answer(this,'q1','D','C')"><div class="opt-key">D</div> class</div>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" id="q2">
+    <div class="q-num">Question 2 of 35</div>
+    <div class="q-text">What is the result of <code>7 // 2</code> in Python?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q2','A','B')"><div class="opt-key">A</div> 3.5</div>
+      <div class="option" onclick="answer(this,'q2','B','B')"><div class="opt-key">B</div> 3</div>
+      <div class="option" onclick="answer(this,'q2','C','B')"><div class="opt-key">C</div> 4</div>
+      <div class="option" onclick="answer(this,'q2','D','B')"><div class="opt-key">D</div> 1</div>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" id="q3">
+    <div class="q-num">Question 3 of 35</div>
+    <div class="q-text">What does <code>input()</code> always return?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q3','A','C')"><div class="opt-key">A</div> integer</div>
+      <div class="option" onclick="answer(this,'q3','B','C')"><div class="opt-key">B</div> float</div>
+      <div class="option" onclick="answer(this,'q3','C','C')"><div class="opt-key">C</div> string</div>
+      <div class="option" onclick="answer(this,'q3','D','C')"><div class="opt-key">D</div> depends on what you type</div>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" id="q4">
+    <div class="q-num">Question 4 of 35</div>
+    <div class="q-text">What is the value of <code>bool(0)</code> in Python?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q4','A','B')"><div class="opt-key">A</div> True</div>
+      <div class="option" onclick="answer(this,'q4','B','B')"><div class="opt-key">B</div> False</div>
+      <div class="option" onclick="answer(this,'q4','C','B')"><div class="opt-key">C</div> 0</div>
+      <div class="option" onclick="answer(this,'q4','D','B')"><div class="opt-key">D</div> None</div>
+    </div>
+    <div class="feedback" id="fb-q4"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" id="q5">
+    <div class="q-num">Question 5 of 35</div>
+    <div class="q-text">Which keyword is used for the "otherwise" branch that runs when ALL conditions are False?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q5','A','C')"><div class="opt-key">A</div> elif</div>
+      <div class="option" onclick="answer(this,'q5','B','C')"><div class="opt-key">B</div> default</div>
+      <div class="option" onclick="answer(this,'q5','C','C')"><div class="opt-key">C</div> else</div>
+      <div class="option" onclick="answer(this,'q5','D','C')"><div class="opt-key">D</div> except</div>
+    </div>
+    <div class="feedback" id="fb-q5"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" id="q6">
+    <div class="q-num">Question 6 of 35</div>
+    <div class="q-text">What does <code>range(2, 10, 3)</code> generate?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q6','A','B')"><div class="opt-key">A</div> 2, 4, 6, 8</div>
+      <div class="option" onclick="answer(this,'q6','B','B')"><div class="opt-key">B</div> 2, 5, 8</div>
+      <div class="option" onclick="answer(this,'q6','C','B')"><div class="opt-key">C</div> 2, 5, 8, 11</div>
+      <div class="option" onclick="answer(this,'q6','D','B')"><div class="opt-key">D</div> 3, 6, 9</div>
+    </div>
+    <div class="feedback" id="fb-q6"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" id="q7">
+    <div class="q-num">Question 7 of 35</div>
+    <div class="q-text">What happens when Python encounters a <code>break</code> statement inside a loop?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q7','A','C')"><div class="opt-key">A</div> Skips the current iteration only</div>
+      <div class="option" onclick="answer(this,'q7','B','C')"><div class="opt-key">B</div> Restarts the loop from beginning</div>
+      <div class="option" onclick="answer(this,'q7','C','C')"><div class="opt-key">C</div> Exits the loop entirely</div>
+      <div class="option" onclick="answer(this,'q7','D','C')"><div class="opt-key">D</div> Causes an error</div>
+    </div>
+    <div class="feedback" id="fb-q7"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" id="q8">
+    <div class="q-num">Question 8 of 35</div>
+    <div class="q-text">What does <code>"hello".upper()</code> return?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q8','A','A')"><div class="opt-key">A</div> "HELLO"</div>
+      <div class="option" onclick="answer(this,'q8','B','A')"><div class="opt-key">B</div> "Hello"</div>
+      <div class="option" onclick="answer(this,'q8','C','A')"><div class="opt-key">C</div> None</div>
+      <div class="option" onclick="answer(this,'q8','D','A')"><div class="opt-key">D</div> True</div>
+    </div>
+    <div class="feedback" id="fb-q8"></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card" id="q9">
+    <div class="q-num">Question 9 of 35</div>
+    <div class="q-text">What is the index of the LAST element in a list <code>lst</code> with 5 items?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q9','A','C')"><div class="opt-key">A</div> 5</div>
+      <div class="option" onclick="answer(this,'q9','B','C')"><div class="opt-key">B</div> -0</div>
+      <div class="option" onclick="answer(this,'q9','C','C')"><div class="opt-key">C</div> 4 or -1</div>
+      <div class="option" onclick="answer(this,'q9','D','C')"><div class="opt-key">D</div> len(lst)</div>
+    </div>
+    <div class="feedback" id="fb-q9"></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card" id="q10">
+    <div class="q-num">Question 10 of 35</div>
+    <div class="q-text">Which method adds an element to the END of a list?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q10','A','B')"><div class="opt-key">A</div> .insert()</div>
+      <div class="option" onclick="answer(this,'q10','B','B')"><div class="opt-key">B</div> .append()</div>
+      <div class="option" onclick="answer(this,'q10','C','B')"><div class="opt-key">C</div> .add()</div>
+      <div class="option" onclick="answer(this,'q10','D','B')"><div class="opt-key">D</div> .push()</div>
+    </div>
+    <div class="feedback" id="fb-q10"></div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-card" id="q11">
+    <div class="q-num">Question 11 of 35</div>
+    <div class="q-text">What does <code>10 % 3</code> evaluate to?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q11','A','B')"><div class="opt-key">A</div> 3</div>
+      <div class="option" onclick="answer(this,'q11','B','B')"><div class="opt-key">B</div> 1</div>
+      <div class="option" onclick="answer(this,'q11','C','B')"><div class="opt-key">C</div> 3.33</div>
+      <div class="option" onclick="answer(this,'q11','D','B')"><div class="opt-key">D</div> 0</div>
+    </div>
+    <div class="feedback" id="fb-q11"></div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="question-card" id="q12">
+    <div class="q-num">Question 12 of 35</div>
+    <div class="q-text">What is "dynamic typing" in Python?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q12','A','B')"><div class="opt-key">A</div> Variables are typed faster</div>
+      <div class="option" onclick="answer(this,'q12','B','B')"><div class="opt-key">B</div> Variables can change type during program execution</div>
+      <div class="option" onclick="answer(this,'q12','C','B')"><div class="opt-key">C</div> All types must be declared beforehand</div>
+      <div class="option" onclick="answer(this,'q12','D','B')"><div class="opt-key">D</div> Python converts all types to strings</div>
+    </div>
+    <div class="feedback" id="fb-q12"></div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="question-card" id="q13">
+    <div class="q-num">Question 13 of 35</div>
+    <div class="q-text">What is the output of <code>"abc".find("z")</code>?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q13','A','D')"><div class="opt-key">A</div> None</div>
+      <div class="option" onclick="answer(this,'q13','B','D')"><div class="opt-key">B</div> False</div>
+      <div class="option" onclick="answer(this,'q13','C','D')"><div class="opt-key">C</div> 0</div>
+      <div class="option" onclick="answer(this,'q13','D','D')"><div class="opt-key">D</div> -1</div>
+    </div>
+    <div class="feedback" id="fb-q13"></div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="question-card" id="q14">
+    <div class="q-num">Question 14 of 35</div>
+    <div class="q-text">Which operator checks if two variables point to the SAME object in memory?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q14','A','C')"><div class="opt-key">A</div> ==</div>
+      <div class="option" onclick="answer(this,'q14','B','C')"><div class="opt-key">B</div> equals</div>
+      <div class="option" onclick="answer(this,'q14','C','C')"><div class="opt-key">C</div> is</div>
+      <div class="option" onclick="answer(this,'q14','D','C')"><div class="opt-key">D</div> same</div>
+    </div>
+    <div class="feedback" id="fb-q14"></div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="question-card" id="q15">
+    <div class="q-num">Question 15 of 35</div>
+    <div class="q-text">What does <code>continue</code> do inside a loop?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q15','A','B')"><div class="opt-key">A</div> Stops the loop completely</div>
+      <div class="option" onclick="answer(this,'q15','B','B')"><div class="opt-key">B</div> Skips the rest of the current iteration and goes to the next</div>
+      <div class="option" onclick="answer(this,'q15','C','B')"><div class="opt-key">C</div> Restarts the whole loop</div>
+      <div class="option" onclick="answer(this,'q15','D','B')"><div class="opt-key">D</div> Prints nothing</div>
+    </div>
+    <div class="feedback" id="fb-q15"></div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="question-card" id="q16">
+    <div class="q-num">Question 16 of 35</div>
+    <div class="q-text">What does <code>ord('A')</code> return?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q16','A','C')"><div class="opt-key">A</div> 'a'</div>
+      <div class="option" onclick="answer(this,'q16','B','C')"><div class="opt-key">B</div> 1</div>
+      <div class="option" onclick="answer(this,'q16','C','C')"><div class="opt-key">C</div> 65</div>
+      <div class="option" onclick="answer(this,'q16','D','C')"><div class="opt-key">D</div> 97</div>
+    </div>
+    <div class="feedback" id="fb-q16"></div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="question-card" id="q17">
+    <div class="q-num">Question 17 of 35</div>
+    <div class="q-text">Which of these is NOT a keyword in Python?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q17','A','D')"><div class="opt-key">A</div> while</div>
+      <div class="option" onclick="answer(this,'q17','B','D')"><div class="opt-key">B</div> pass</div>
+      <div class="option" onclick="answer(this,'q17','C','D')"><div class="opt-key">C</div> elif</div>
+      <div class="option" onclick="answer(this,'q17','D','D')"><div class="opt-key">D</div> integer</div>
+    </div>
+    <div class="feedback" id="fb-q17"></div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="question-card" id="q18">
+    <div class="q-num">Question 18 of 35</div>
+    <div class="q-text">What does <code>[1,2,3] * 2</code> produce?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q18','A','B')"><div class="opt-key">A</div> [2, 4, 6]</div>
+      <div class="option" onclick="answer(this,'q18','B','B')"><div class="opt-key">B</div> [1, 2, 3, 1, 2, 3]</div>
+      <div class="option" onclick="answer(this,'q18','C','B')"><div class="opt-key">C</div> Error</div>
+      <div class="option" onclick="answer(this,'q18','D','B')"><div class="opt-key">D</div> [[1,2,3],[1,2,3]]</div>
+    </div>
+    <div class="feedback" id="fb-q18"></div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="question-card" id="q19">
+    <div class="q-num">Question 19 of 35</div>
+    <div class="q-text">In the expression <code>2 + 3 * 4</code>, which operation is done FIRST?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q19','A','B')"><div class="opt-key">A</div> 2 + 3 (gives 5, then * 4 = 20)</div>
+      <div class="option" onclick="answer(this,'q19','B','B')"><div class="opt-key">B</div> 3 * 4 (gives 12, then 2 + 12 = 14)</div>
+      <div class="option" onclick="answer(this,'q19','C','B')"><div class="opt-key">C</div> Left to right always</div>
+      <div class="option" onclick="answer(this,'q19','D','B')"><div class="opt-key">D</div> Depends on Python version</div>
+    </div>
+    <div class="feedback" id="fb-q19"></div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="question-card" id="q20">
+    <div class="q-num">Question 20 of 35</div>
+    <div class="q-text">What is the result of <code>not (True and False)</code>?</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q20','A','A')"><div class="opt-key">A</div> True</div>
+      <div class="option" onclick="answer(this,'q20','B','A')"><div class="opt-key">B</div> False</div>
+      <div class="option" onclick="answer(this,'q20','C','A')"><div class="opt-key">C</div> None</div>
+      <div class="option" onclick="answer(this,'q20','D','A')"><div class="opt-key">D</div> Error</div>
+    </div>
+    <div class="feedback" id="fb-q20"></div>
+  </div>
+
+  <!-- SECTION 2: PREDICT OUTPUT -->
+  <div class="q-section-title">🔮 Part 2 — Predict the Output</div>
+
+  <!-- Q21 -->
+  <div class="question-card" id="q21">
+    <div class="q-num">Question 21 of 35</div>
+    <div class="q-text">What is the output?</div>
+    <div class="q-code">x = 5
+x += 3
+x *= 2
+print(x)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q21','A','C')"><div class="opt-key">A</div> 16</div>
+      <div class="option" onclick="answer(this,'q21','B','C')"><div class="opt-key">B</div> 13</div>
+      <div class="option" onclick="answer(this,'q21','C','C')"><div class="opt-key">C</div> 16</div>
+      <div class="option" onclick="answer(this,'q21','D','C')"><div class="opt-key">D</div> 10</div>
+    </div>
+    <div class="feedback" id="fb-q21"></div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="question-card" id="q22">
+    <div class="q-num">Question 22 of 35</div>
+    <div class="q-text">What is printed?</div>
+    <div class="q-code">s = "Hello World"
+print(s[6:])</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q22','A','C')"><div class="opt-key">A</div> "Hello"</div>
+      <div class="option" onclick="answer(this,'q22','B','C')"><div class="opt-key">B</div> "orld"</div>
+      <div class="option" onclick="answer(this,'q22','C','C')"><div class="opt-key">C</div> "World"</div>
+      <div class="option" onclick="answer(this,'q22','D','C')"><div class="opt-key">D</div> "World "</div>
+    </div>
+    <div class="feedback" id="fb-q22"></div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="question-card" id="q23">
+    <div class="q-num">Question 23 of 35</div>
+    <div class="q-text">What is the output?</div>
+    <div class="q-code">for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i, end=" ")</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q23','A','D')"><div class="opt-key">A</div> 1 2 3 4 5</div>
+      <div class="option" onclick="answer(this,'q23','B','D')"><div class="opt-key">B</div> 1 2</div>
+      <div class="option" onclick="answer(this,'q23','C','D')"><div class="opt-key">C</div> 3 4 5</div>
+      <div class="option" onclick="answer(this,'q23','D','D')"><div class="opt-key">D</div> 1 2 4 5</div>
+    </div>
+    <div class="feedback" id="fb-q23"></div>
+  </div>
+
+  <!-- Q24 -->
+  <div class="question-card" id="q24">
+    <div class="q-num">Question 24 of 35</div>
+    <div class="q-text">What does this print?</div>
+    <div class="q-code">lst = [10, 20, 30, 40, 50]
+print(lst[1:4])</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q24','A','B')"><div class="opt-key">A</div> [10, 20, 30]</div>
+      <div class="option" onclick="answer(this,'q24','B','B')"><div class="opt-key">B</div> [20, 30, 40]</div>
+      <div class="option" onclick="answer(this,'q24','C','B')"><div class="opt-key">C</div> [20, 30, 40, 50]</div>
+      <div class="option" onclick="answer(this,'q24','D','B')"><div class="opt-key">D</div> [10, 20, 30, 40]</div>
+    </div>
+    <div class="feedback" id="fb-q24"></div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="question-card" id="q25">
+    <div class="q-num">Question 25 of 35</div>
+    <div class="q-text">What is the output?</div>
+    <div class="q-code">a, b = 3, 5
+a, b = b, a
+print(a, b)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q25','A','B')"><div class="opt-key">A</div> 3 5</div>
+      <div class="option" onclick="answer(this,'q25','B','B')"><div class="opt-key">B</div> 5 3</div>
+      <div class="option" onclick="answer(this,'q25','C','B')"><div class="opt-key">C</div> Error</div>
+      <div class="option" onclick="answer(this,'q25','D','B')"><div class="opt-key">D</div> 3 3</div>
+    </div>
+    <div class="feedback" id="fb-q25"></div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="question-card" id="q26">
+    <div class="q-num">Question 26 of 35</div>
+    <div class="q-text">What is printed?</div>
+    <div class="q-code">n = 100
+if n > 50 and n % 2 == 0:
+    print("Big even")
+elif n > 50:
+    print("Big odd")
+else:
+    print("Small")</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q26','A','A')"><div class="opt-key">A</div> Big even</div>
+      <div class="option" onclick="answer(this,'q26','B','A')"><div class="opt-key">B</div> Big odd</div>
+      <div class="option" onclick="answer(this,'q26','C','A')"><div class="opt-key">C</div> Small</div>
+      <div class="option" onclick="answer(this,'q26','D','A')"><div class="opt-key">D</div> Big even Big odd</div>
+    </div>
+    <div class="feedback" id="fb-q26"></div>
+  </div>
+
+  <!-- Q27 -->
+  <div class="question-card" id="q27">
+    <div class="q-num">Question 27 of 35</div>
+    <div class="q-text">What is the output?</div>
+    <div class="q-code">s = "abcdef"
+print(s[::2])</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q27','A','B')"><div class="opt-key">A</div> bdf</div>
+      <div class="option" onclick="answer(this,'q27','B','B')"><div class="opt-key">B</div> ace</div>
+      <div class="option" onclick="answer(this,'q27','C','B')"><div class="opt-key">C</div> abcd</div>
+      <div class="option" onclick="answer(this,'q27','D','B')"><div class="opt-key">D</div> fedcba</div>
+    </div>
+    <div class="feedback" id="fb-q27"></div>
+  </div>
+
+  <!-- Q28 -->
+  <div class="question-card" id="q28">
+    <div class="q-num">Question 28 of 35</div>
+    <div class="q-text">What does this code print?</div>
+    <div class="q-code">squares = [x**2 for x in range(1, 5)]
+print(squares)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q28','A','C')"><div class="opt-key">A</div> [1, 4, 9, 16, 25]</div>
+      <div class="option" onclick="answer(this,'q28','B','C')"><div class="opt-key">B</div> [2, 4, 6, 8]</div>
+      <div class="option" onclick="answer(this,'q28','C','C')"><div class="opt-key">C</div> [1, 4, 9, 16]</div>
+      <div class="option" onclick="answer(this,'q28','D','C')"><div class="opt-key">D</div> [0, 1, 4, 9]</div>
+    </div>
+    <div class="feedback" id="fb-q28"></div>
+  </div>
+
+  <!-- Q29 -->
+  <div class="question-card" id="q29">
+    <div class="q-num">Question 29 of 35</div>
+    <div class="q-text">What is the output?</div>
+    <div class="q-code">print("A", "B", "C", sep="--")</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q29','A','B')"><div class="opt-key">A</div> A B C</div>
+      <div class="option" onclick="answer(this,'q29','B','B')"><div class="opt-key">B</div> A--B--C</div>
+      <div class="option" onclick="answer(this,'q29','C','B')"><div class="opt-key">C</div> ABC</div>
+      <div class="option" onclick="answer(this,'q29','D','B')"><div class="opt-key">D</div> A--B--C--</div>
+    </div>
+    <div class="feedback" id="fb-q29"></div>
+  </div>
+
+  <!-- Q30 -->
+  <div class="question-card" id="q30">
+    <div class="q-num">Question 30 of 35</div>
+    <div class="q-text">What is printed?</div>
+    <div class="q-code">total = 0
+for i in range(1, 6):
+    if i % 2 != 0:
+        total += i
+print(total)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q30','A','C')"><div class="opt-key">A</div> 6</div>
+      <div class="option" onclick="answer(this,'q30','B','C')"><div class="opt-key">B</div> 15</div>
+      <div class="option" onclick="answer(this,'q30','C','C')"><div class="opt-key">C</div> 9</div>
+      <div class="option" onclick="answer(this,'q30','D','C')"><div class="opt-key">D</div> 10</div>
+    </div>
+    <div class="feedback" id="fb-q30"></div>
+  </div>
+
+  <!-- SECTION 3: FIND THE ERROR -->
+  <div class="q-section-title">🐛 Part 3 — Find the Error</div>
+
+  <!-- Q31 -->
+  <div class="question-card" id="q31">
+    <div class="q-num">Question 31 of 35</div>
+    <div class="q-text">This code has a bug. What is wrong?</div>
+    <div class="q-code">age = input("Enter age: ")
+if age >= 18:
+    print("Adult")</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q31','A','B')"><div class="opt-key">A</div> Missing colon after if</div>
+      <div class="option" onclick="answer(this,'q31','B','B')"><div class="opt-key">B</div> age is a string; can't compare with >= 18 without int()</div>
+      <div class="option" onclick="answer(this,'q31','C','B')"><div class="opt-key">C</div> "Adult" should be in single quotes</div>
+      <div class="option" onclick="answer(this,'q31','D','B')"><div class="opt-key">D</div> The code is correct</div>
+    </div>
+    <div class="feedback" id="fb-q31"></div>
+  </div>
+
+  <!-- Q32 -->
+  <div class="question-card" id="q32">
+    <div class="q-num">Question 32 of 35</div>
+    <div class="q-text">What error will this cause?</div>
+    <div class="q-code">for i in range(5)
+    print(i)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q32','A','A')"><div class="opt-key">A</div> Missing colon (:) after range(5)</div>
+      <div class="option" onclick="answer(this,'q32','B','A')"><div class="opt-key">B</div> range should start from 1</div>
+      <div class="option" onclick="answer(this,'q32','C','A')"><div class="opt-key">C</div> print needs parentheses</div>
+      <div class="option" onclick="answer(this,'q32','D','A')"><div class="opt-key">D</div> for loop needs a list</div>
+    </div>
+    <div class="feedback" id="fb-q32"></div>
+  </div>
+
+  <!-- Q33 -->
+  <div class="question-card" id="q33">
+    <div class="q-num">Question 33 of 35</div>
+    <div class="q-text">Why doesn't this swap work as expected?</div>
+    <div class="q-code">x = 5
+y = 10
+x = y
+y = x
+print(x, y)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q33','A','B')"><div class="opt-key">A</div> Should use x == y instead</div>
+      <div class="option" onclick="answer(this,'q33','B','B')"><div class="opt-key">B</div> After x = y, x becomes 10. Then y = x means y = 10. Both become 10 — original x is lost!</div>
+      <div class="option" onclick="answer(this,'q33','C','B')"><div class="opt-key">C</div> Can't assign variables to each other</div>
+      <div class="option" onclick="answer(this,'q33','D','B')"><div class="opt-key">D</div> No error, it works fine</div>
+    </div>
+    <div class="feedback" id="fb-q33"></div>
+  </div>
+
+  <!-- Q34 -->
+  <div class="question-card" id="q34">
+    <div class="q-num">Question 34 of 35</div>
+    <div class="q-text">What is wrong here?</div>
+    <div class="q-code">lst = [1, 2, 3, 4, 5]
+for i in range(len(lst)):
+print(lst[i])</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q34','A','A')"><div class="opt-key">A</div> print(lst[i]) must be indented inside the for loop</div>
+      <div class="option" onclick="answer(this,'q34','B','A')"><div class="opt-key">B</div> len(lst) returns wrong value</div>
+      <div class="option" onclick="answer(this,'q34','C','A')"><div class="opt-key">C</div> lst[i] is out of range</div>
+      <div class="option" onclick="answer(this,'q34','D','A')"><div class="opt-key">D</div> for loop should start from 1</div>
+    </div>
+    <div class="feedback" id="fb-q34"></div>
+  </div>
+
+  <!-- Q35 -->
+  <div class="question-card" id="q35">
+    <div class="q-num">Question 35 of 35</div>
+    <div class="q-text">What's the bug in this program?</div>
+    <div class="q-code">n = 1
+while n <= 5:
+    print(n)</div>
+    <div class="options">
+      <div class="option" onclick="answer(this,'q35','A','C')"><div class="opt-key">A</div> Condition should be n < 5</div>
+      <div class="option" onclick="answer(this,'q35','B','C')"><div class="opt-key">B</div> print(n) needs to be outside the loop</div>
+      <div class="option" onclick="answer(this,'q35','C','C')"><div class="opt-key">C</div> n is never incremented → infinite loop!</div>
+      <div class="option" onclick="answer(this,'q35','D','C')"><div class="opt-key">D</div> while should be for</div>
+    </div>
+    <div class="feedback" id="fb-q35"></div>
+  </div>
+
+  <!-- SCORE RESULT -->
+  <div class="score-result" id="scoreResult">
+    <div style="font-size:2.5rem; margin-bottom:0.5rem">🏆</div>
+    <h3>Quiz Complete!</h3>
+    <div class="score-big" id="finalScore">0/35</div>
+    <p id="scoreMsg" style="color:var(--muted); margin-top:0.5rem"></p>
+    <button class="start-btn" style="margin-top:1.5rem; display:inline-block; width:auto" onclick="resetQuiz()">🔄 Retake Quiz</button>
+  </div>
+
+  <button class="submit-all-btn" id="submitBtn" onclick="submitQuiz()">Calculate My Score →</button>
+</div>
+</div>
+
+<script>
+// =========================================================
+// PYTHON INTERPRETER (Skulpt-based)
+// =========================================================
+const SKULPT_CDN = "https://cdnjs.cloudflare.com/ajax/libs/skulpt/1.2.0/skulpt.min.js";
+const SKULPT_LIB = "https://cdnjs.cloudflare.com/ajax/libs/skulpt/1.2.0/skulpt-stdlib.js";
+
+let skulptLoaded = false;
+
+function loadSkulpt(callback) {
+  if (skulptLoaded) { callback(); return; }
+  const s1 = document.createElement('script');
+  s1.src = SKULPT_CDN;
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = SKULPT_LIB;
+    s2.onload = () => { skulptLoaded = true; callback(); };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+
+function runCode(editorId, outputId) {
+  const code = document.getElementById(editorId).value;
+  const outEl = document.getElementById(outputId);
+  outEl.textContent = '⏳ Running...';
+  outEl.className = 'terminal-output';
+
+  loadSkulpt(() => {
+    let output = '';
+    Sk.configure({
+      output: (text) => { output += text; },
+      read: (x) => {
+        if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
+          throw "File not found: '" + x + "'";
+        return Sk.builtinFiles["files"][x];
+      },
+      inputfun: (prompt) => {
+        return window.prompt(prompt || '') || '';
+      },
+      inputfunTakesPrompt: true,
+      __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(() =>
+      Sk.importMainWithBody("<stdin>", false, code, true)
+    ).then(() => {
+      outEl.textContent = output || '(no output)';
+      outEl.className = 'terminal-output';
+    }).catch((err) => {
+      outEl.textContent = '❌ ' + (err.toString ? err.toString() : JSON.stringify(err));
+      outEl.className = 'terminal-output error';
+    });
+  });
+}
+
+// =========================================================
+// NAVIGATION
+// =========================================================
+let currentPage = 'home';
+const navPages = ['home','tokens','variables','operators','io','conditionals','loops','strings','lists','quiz'];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', navPages[i] === id);
+  });
+  currentPage = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+function updateProgress() {
+  const idx = navPages.indexOf(currentPage);
+  const pct = idx === 0 ? 0 : (idx / (navPages.length - 1)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// =========================================================
+// QUIZ LOGIC
+// =========================================================
+const FEEDBACK = {
+  q1: { C: "✅ _my_var is valid — starts with underscore, has letters. 2name starts with digit (invalid), my-var has hyphen (invalid), class is a keyword (reserved)." },
+  q2: { B: "✅ 7 // 2 = 3. Floor division drops the decimal. 7 / 2 = 3.5, but // always gives whole number." },
+  q3: { C: "✅ input() ALWAYS returns a string! Even if you type 42, you get '42'. Always use int() or float() to convert!" },
+  q4: { B: "✅ bool(0) = False. In Python: 0, '', [], None are all False. Everything else is True." },
+  q5: { C: "✅ else runs when ALL if/elif conditions fail. elif checks another condition. default and except are for different purposes." },
+  q6: { B: "✅ range(2, 10, 3) = 2, 5, 8. Starts at 2, adds 3 each time, stops before 10. 11 > 10 so stops at 8." },
+  q7: { C: "✅ break exits the ENTIRE loop immediately. Use continue to skip one iteration." },
+  q8: { A: "✅ .upper() converts all characters to uppercase. The original string is NOT modified — it returns a new string." },
+  q9: { C: "✅ For a 5-item list: last index is 4 (positive indexing) or -1 (negative indexing). Both work!" },
+  q10: { B: "✅ .append() adds to the END. .insert(i, x) adds at position i. Python has no .push() method." },
+  q11: { B: "✅ 10 % 3 = 1 (remainder). 10 ÷ 3 = 3 remainder 1. Remember: % is the remainder, not division!" },
+  q12: { B: "✅ Dynamic typing means you can reassign a variable to a different type: x=5 (int) then x='hi' (str). Unlike Java/C++ where types are fixed." },
+  q13: { D: "✅ .find() returns -1 when the substring is NOT found. Never returns None — that's different from .index() which raises an error." },
+  q14: { C: "✅ 'is' checks identity (same object in memory). '==' checks equality (same value). Two different lists with same values: == True, is False." },
+  q15: { B: "✅ continue skips the REMAINING code in the current iteration and jumps to the next one. break exits completely." },
+  q16: { C: "✅ ord('A') = 65. ASCII table: A=65, Z=90, a=97, z=122. ord() gives the ASCII number, chr() does the reverse." },
+  q17: { D: "✅ 'integer' is not a keyword. The actual keyword is 'int' (and it's a built-in function, not a keyword). while, pass, elif are all keywords." },
+  q18: { B: "✅ [1,2,3] * 2 = [1,2,3,1,2,3]. The * operator repeats the list. To multiply each element, use list comprehension: [x*2 for x in lst]." },
+  q19: { B: "✅ Multiplication (*) has higher precedence than addition (+). So 3*4=12 first, then 2+12=14. Use parentheses to override: (2+3)*4=20." },
+  q20: { A: "✅ True and False = False. not False = True. Evaluate inside brackets first, then apply not." },
+  q21: { C: "✅ x=5, x+=3 → x=8, x*=2 → x=16." },
+  q22: { C: "✅ s[6:] starts at index 6 ('W') to the end → 'World'." },
+  q23: { D: "✅ continue skips printing when i==3. So 1, 2, 4, 5 are printed (3 is skipped)." },
+  q24: { B: "✅ lst[1:4] = elements at index 1,2,3 = [20, 30, 40]. Index 4 (50) is NOT included." },
+  q25: { B: "✅ Python's simultaneous swap! Both right side values are evaluated first, then assigned. a gets b's old value (5), b gets a's old value (3)." },
+  q26: { A: "✅ n=100 > 50 ✓, and 100 % 2 == 0 ✓. Both conditions True → prints 'Big even' and stops." },
+  q27: { B: "✅ s[::2] takes every 2nd character starting from index 0: s[0]='a', s[2]='c', s[4]='e' → 'ace'." },
+  q28: { C: "✅ range(1,5) = 1,2,3,4. Squares: 1,4,9,16 → [1,4,9,16]. range(1,5) goes to 4, NOT 5." },
+  q29: { B: "✅ sep='--' replaces the default space separator → A--B--C." },
+  q30: { C: "✅ Odd numbers in range(1,6): 1,3,5. Sum = 1+3+5 = 9." },
+  q31: { B: "✅ input() returns a string. You can't use >= to compare a string with 18. Fix: age = int(input('Enter age: '))" },
+  q32: { A: "✅ Missing colon! for loops in Python MUST end with a colon: for i in range(5):" },
+  q33: { B: "✅ This is the classic swap mistake. After x=y, x's original value is gone. Fix: use x, y = y, x (Python's simultaneous swap)." },
+  q34: { A: "✅ The print statement must be indented inside the for loop. In Python, indentation defines the block structure." },
+  q35: { C: "✅ Classic infinite loop! n starts at 1 and the condition is n<=5, but n is never incremented. Add n += 1 inside the loop." },
+};
+
+let answered = {};
+let score = 0;
+
+function answer(optEl, qId, chosen, correct) {
+  if (answered[qId]) return;
+  answered[qId] = { chosen, correct };
+
+  const allOpts = optEl.parentElement.querySelectorAll('.option');
+  const keys = ['A','B','C','D'];
+  allOpts.forEach((o, i) => {
+    o.classList.add('locked');
+    if (keys[i] === correct) o.classList.add('correct');
+    else if (keys[i] === chosen && chosen !== correct) o.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('fb-' + qId);
+  const correct_fb = FEEDBACK[qId]?.[correct] || '';
+  if (chosen === correct) {
+    fb.textContent = correct_fb || '✅ Correct!';
+    fb.className = 'feedback show good';
+    score++;
+  } else {
+    fb.textContent = correct_fb || `❌ The correct answer is ${correct}.`;
+    fb.className = 'feedback show bad';
+  }
+
+  document.getElementById(qId).classList.add('answered');
+}
+
+function submitQuiz() {
+  // Count score from answered questions
+  let total = 0;
+  Object.values(answered).forEach(a => {
+    if (a.chosen === a.correct) total++;
+  });
+  score = total;
+
+  const resultEl = document.getElementById('scoreResult');
+  const scoreEl = document.getElementById('finalScore');
+  const msgEl = document.getElementById('scoreMsg');
+  const btnEl = document.getElementById('submitBtn');
+
+  scoreEl.textContent = `${score}/35`;
+
+  let msg = '';
+  const pct = (score/35)*100;
+  if (pct >= 90) msg = '🏆 Outstanding! You\'ve mastered Python basics!';
+  else if (pct >= 75) msg = '🎯 Great job! Review a few topics and you\'re solid.';
+  else if (pct >= 50) msg = '📚 Good effort! Go back and review the sections you missed.';
+  else msg = '💪 Keep going! Re-read each section and try again.';
+
+  msgEl.textContent = msg;
+  resultEl.classList.add('show');
+  btnEl.style.display = 'none';
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  answered = {};
+  score = 0;
+  document.getElementById('scoreResult').classList.remove('show');
+  document.getElementById('submitBtn').style.display = 'block';
+
+  // Reset all question cards
+  document.querySelectorAll('.question-card').forEach(c => {
+    c.classList.remove('answered');
+  });
+  document.querySelectorAll('.option').forEach(o => {
+    o.classList.remove('correct', 'wrong', 'reveal', 'locked');
+  });
+  document.querySelectorAll('.feedback').forEach(f => {
+    f.className = 'feedback';
+    f.textContent = '';
+  });
+
+  window.scrollTo({ top: document.getElementById('page-quiz').offsetTop, behavior: 'smooth' });
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.altKey) {
+    const map = {'1':'home','2':'tokens','3':'variables','4':'operators','5':'io','6':'conditionals','7':'loops','8':'strings','9':'lists','0':'quiz'};
+    if (map[e.key]) { e.preventDefault(); showPage(map[e.key]); }
+  }
+});
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
